@@ -2,18 +2,33 @@ export async function POST(req) {
   try {
     const body = await req.json()
 
-    console.log('Telegram update:', body)
+    const message = body.message
+    const chatId = message?.chat?.id
+    const text = message?.text
 
-    return Response.json({
-      ok: true,
-    })
+    if (chatId) {
+      await fetch(
+        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: `Ты написал: ${text}`,
+          }),
+        }
+      )
+    }
+
+    return Response.json({ ok: true })
   } catch (error) {
     console.error(error)
 
     return Response.json(
       {
         ok: false,
-        error: 'Webhook error',
       },
       {
         status: 500,
